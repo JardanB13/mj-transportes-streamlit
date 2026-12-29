@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MJ Transportes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/painel.css"><link rel="stylesheet" href="css/formulario.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-frete" viewBox="0 0 24 24"><path d="M2 6h12v10H2zM14 10h4l4 4v2h-8M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></symbol><symbol id="i-bomba" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M7 7h4v4H7zM14 12h2a2 2 0 0 1 2 2v3a1.500 1.500 0 0 0 3 0V9l-3-3"/></symbol><symbol id="i-chave" viewBox="0 0 24 24"><path d="M14.500 6.500a4 4 0 0 1 5-1l-2.500 2.500 1.500 1.500L21 7a4 4 0 0 1-5.500 5L7 20.500a2.100 2.100 0 0 1-3-3L12.500 9a4 4 0 0 1 2-2.500z"/></symbol><symbol id="i-cracha" viewBox="0 0 24 24"><path d="M5 7h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM10 7V3h4v4M12 15a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8.500 18.500c.6-1.300 2-2 3.500-2s2.900.7 3.500 2"/></symbol><symbol id="i-prato" viewBox="0 0 24 24"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-8M17 13c-2 0-3-2-3-5s1.500-5 3-5v10z"/></symbol><symbol id="i-cama" viewBox="0 0 24 24"><path d="M3 19V6M3 16h18v3M21 16v-3a3 3 0 0 0-3-3h-7v6M7 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></symbol><symbol id="i-lista" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></symbol><symbol id="i-entra" viewBox="0 0 24 24"><path d="M12 4v13M6 11l6 6 6-6M5 21h14"/></symbol><symbol id="i-sai" viewBox="0 0 24 24"><path d="M12 17V4M6 10l6-6 6 6M5 21h14"/></symbol><symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol><symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-relogio" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/></symbol><symbol id="i-barras" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-11"/></symbol><symbol id="i-esq" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-dir" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 4l9.500 16h-19zM12 10v4M12 17v.1"/></symbol><symbol id="i-certo" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol></svg>
+<div class="fita" id="fx-exemplo" hidden>Dados de exemplo, nada é salvo <button type="button" data-acao="sair-exemplo">Voltar aos dados reais</button></div>
+<div class="fita" id="fx-aviso" role="status" hidden></div>
+
+<!-- Entrada -->
+<main id="porta"><form id="fpin" novalidate><div class="marca" id="pmarca"></div><h1 id="ptit">Carregando…</h1><div id="pcampo" hidden><label class="lb" for="pin">PIN</label><input class="cx" id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="40"><p id="perro" role="alert" hidden></p><button class="bt cheio" id="pentrar">Entrar</button></div></form></main>
+
+<!-- App do celular -->
+<div id="app" hidden>
+ <div id="xtopo" hidden><div id="xcab"></div><div class="pega"><select class="sel" id="xcarro" aria-label="Carro"><option value="">Todos os carros</option></select><select class="sel" id="xtipo" aria-label="Tipo"><option value="">Tudo</option><option value="entrada">Só entradas</option><option value="saida">Só saídas</option><option value="?">Incompletos</option></select></div></div>
+ <main id="app-tela"></main>
+ <nav class="rodape" aria-label="Menu"><div><a href="#app"><svg class="i" aria-hidden="true"><use href="#i-casa"/></svg>Início</a><a href="#extrato"><svg class="i" aria-hidden="true"><use href="#i-lista"/></svg>Extrato</a><button type="button" class="mais" data-acao="novo" data-tipo="entrada" aria-label="Lançar"><svg class="i" aria-hidden="true"><use href="#i-mais"/></svg></button><a href="#receber"><svg class="i" aria-hidden="true"><use href="#i-relogio"/></svg>Receber</a><a id="lpainel" href="#" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-barras"/></svg>Painel</a></div></nav>
+</div>
+
+<!-- Painel -->
+<div id="painel" hidden><div class="w">
+ <header><div class="a"><div class="marca" id="marca"></div><nav class="abas" aria-label="Telas do painel"><a href="#painel">Visão geral</a><a href="#frota">Frota</a><a href="#fretes">Fretes</a><a href="#resultado">Resultado mensal</a><a href="#lancamentos">Lançamentos</a></nav><a class="bt suave volta" id="lapp" href="#" target="_blank" rel="noopener">Abrir o app</a></div>
+  <div class="filt"><div class="cap" id="emps" role="radiogroup" aria-label="Empresa"></div>
+   <div class="per"><button type="button" class="red" data-acao="periodo" data-d="-1" aria-label="Período anterior"><svg class="i" aria-hidden="true"><use href="#i-esq"/></svg></button><b id="pnome"></b><button type="button" class="red" id="pprox" data-acao="periodo" data-d="1" aria-label="Próximo período"><svg class="i" aria-hidden="true"><use href="#i-dir"/></svg></button></div>
+   <select class="sel" id="pmodo" aria-label="Ver por"><option value="mes">Por mês</option><option value="ano">Ano inteiro</option></select><select class="sel" id="fcarro" aria-label="Carro"></select>
+   <button type="button" class="bt suave" data-acao="excel">Excel</button></div><p class="vivo" id="vivo"></p></header>
+ <div class="busca" id="busca" hidden><input class="cx" id="q" type="search" placeholder="Buscar cidade, motorista ou valor" aria-label="Buscar"><select class="sel" id="qcat" aria-label="Categoria"><option value="">Todas as categorias</option></select></div>
+ <main id="ptela"></main></div>
+</div>
+
+<!-- Lançar e editar -->
+<dialog id="lancar" class="entrada" aria-labelledby="ftit"><form id="f" novalidate><input type="hidden" id="aberto" value=""><input type="hidden" id="editid" value="">
+ <div class="rola" id="rola"><div class="l1"><h2 id="ftit">Novo lançamento</h2><button type="button" class="red" data-acao="fechar" aria-label="Fechar"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="cap" role="radiogroup" aria-label="Entrou ou saiu"><input class="so" type="radio" name="tipo" id="t0" value="entrada" checked><label for="t0"><svg class="i" aria-hidden="true"><use href="#i-entra"/></svg>Entrou</label><input class="so" type="radio" name="tipo" id="t1" value="saida"><label for="t1"><svg class="i" aria-hidden="true"><use href="#i-sai"/></svg>Saiu</label></div>
+  <label class="vl" for="valor" id="lvalor">Valor do frete</label><div class="val"><span>R$</span><input class="n" id="valor" inputmode="numeric" autocomplete="off" placeholder="0,00"></div><div class="regua"></div>
+ <div class="corpo">
+  <fieldset id="bx-cat" hidden><legend>Com o quê?</legend><div class="gcat" id="gcat"></div></fieldset>
+  <fieldset><legend id="lcarro">Qual carro fez essa rota?</legend><div class="gcar" id="gcar"></div></fieldset>
+  <fieldset id="bx-rota"><legend>Rota</legend><div class="freq" id="freq" hidden></div><div class="p2"><div><label class="lb" for="origem">Saiu de</label><input class="cx" id="origem" list="cidades" maxlength="60" autocomplete="off" placeholder="Cidade"></div><div><label class="lb" for="destino">Foi para</label><input class="cx" id="destino" list="cidades" maxlength="60" autocomplete="off" placeholder="Cidade"></div></div><datalist id="cidades"></datalist><div style="margin-top:12px"><label class="lb" for="km">Km da viagem</label><input class="cx" id="km" inputmode="numeric" autocomplete="off" placeholder="Opcional, calcula o ganho por km"></div></fieldset>
+  <fieldset id="bx-rec"><legend>O dinheiro já entrou?</legend><div class="cap"><input class="so" type="radio" name="rec" id="r0" value="sim" checked><label for="r0">Já recebi</label><input class="so" type="radio" name="rec" id="r1" value="nao"><label for="r1">Vou receber</label></div><div id="bx-vence" style="margin-top:12px" hidden><label class="lb" for="vence">Recebo em</label><input class="cx" id="vence" type="date"></div></fieldset>
+  <div class="p2" id="bx-diesel" hidden><div><label class="lb" for="litros">Litros</label><input class="cx" id="litros" inputmode="decimal" autocomplete="off" placeholder="Opcional"></div><div><label class="lb" for="odometro">Km do painel</label><input class="cx" id="odometro" inputmode="numeric" autocomplete="off" placeholder="Opcional"></div><p class="mut" style="grid-column:1/-1">Com litros e km em cada abastecimento, o painel mostra o consumo do carro.</p></div>
+  <div class="p2"><div><label class="lb" for="data">Data</label><input class="cx" id="data" type="date"></div><div><label class="lb" for="obs">Observação</label><input class="cx" id="obs" maxlength="140" autocomplete="off" placeholder="Opcional"></div></div>
+ </div></div>
+ <div class="pe"><p id="erro" role="alert" hidden></p><div class="l"><button type="button" class="bt suave neg" id="apagar" data-acao="apagar" hidden>Excluir</button><button class="bt cheio" id="gravar">Salvar frete</button></div></div></form>
+ <div class="feito" id="feito" hidden></div></dialog>
+
+<div id="dica" hidden></div><div id="toast" role="status" hidden></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

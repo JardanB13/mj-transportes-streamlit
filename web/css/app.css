@@ -1,0 +1,11 @@
+/* App do celular */
+#app{max-width:480px;margin:auto;min-height:100vh;padding:0 20px 124px}
+.apt{display:flex;justify-content:space-between;align-items:center;padding:14px 0 6px}.apt .mut{font-size:14px}
+.duplo{display:grid;grid-template-columns:1fr 1fr;margin-top:2px;text-align:center}.duplo span{font-size:14px;color:var(--mut)}.duplo span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--c)}.duplo b{display:block;font-weight:500;font-size:19px}
+.acoes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}.acoes .bt{min-height:58px;font-size:17px}
+.bl{padding-top:32px}.bl header{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}.bl .gr{margin-top:8px;--fundo:var(--bg)}
+.lcar{display:grid;grid-template-columns:58px minmax(0,1fr) 92px;gap:14px;align-items:center;width:calc(100% + 20px);margin-inline:-10px;text-align:left;padding:12px 10px;border-radius:26px}.lcar:hover{background:var(--sua)}.lcar small{color:var(--mut);font-size:14px;display:block;line-height:1.35}.lcar .d{text-align:right}.lcar .d b{font-weight:500}.lcar .fai{height:24px}
+.passo{display:flex;align-items:center;justify-content:space-between;padding-top:12px}.passo h1{font-size:23px;font-weight:500}.pega{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:18px}
+.dia{font-size:14px;color:var(--mut);padding:20px 0 4px}
+.rodape{position:fixed;inset:auto 0 max(14px,env(safe-area-inset-bottom));z-index:5;padding:0 14px;pointer-events:none}.rodape div{pointer-events:auto;max-width:430px;margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;background:var(--sup);border-radius:99px;padding:5px 10px;box-shadow:0 0 0 1px var(--line),0 12px 34px -10px #0004}
+.rodape a{min-height:56px;display:grid;place-content:center;justify-items:center;gap:2px;font-size:13px;color:var(--mut);text-decoration:none}.rodape a[aria-current]{color:var(--pos);font-weight:600}.rodape .mais{width:54px;height:54px;margin:auto;border-radius:50%;background:var(--gan);color:light-dark(#fff,#06211a);display:grid;place-items:center}.rodape .mais svg{width:25px;height:25px}
