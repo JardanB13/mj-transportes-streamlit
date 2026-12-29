@@ -17,7 +17,7 @@ def linhas():
 
 
 def main():
-    amb = {**os.environ, "DATABASE_URL": URL, "PIN_APP": "1111", "PIN_PAINEL": "2222", "FROTA": "ABC1D23, Ana, Norte; DEF4G56, Beto, Norte; GHI7J89, Caio, Sul"}
+    amb = {**os.environ, "DATABASE_URL": URL, "PIN_APP": "Rota7abc", "PIN_PAINEL": "2222", "FROTA": "ABC1D23, Ana, Norte; DEF4G56, Beto, Norte; GHI7J89, Caio, Sul"}
     sobe = lambda t, p: subprocess.Popen([sys.executable, "-m", "streamlit", "run", t, "--server.port", str(p)], cwd=RAIZ, env=amb, stdout=subprocess.DEVNULL, stderr=open(f"/tmp/{t}.log", "w"))
     procs = {"app": sobe("app.py", 8701)}; time.sleep(6); erros = []
     try:
@@ -28,10 +28,10 @@ def main():
                 g.goto(f"http://localhost:8701/{porta}"); return g, g.frame_locator("iframe[title='nucleo.tela.mj_tela']")
             def confere(nome, ok): print("ok  " if ok else "FALHOU", nome); ok or erros.append(nome)
             ga, a = abre("", 390, 844); gd, d = abre("painel", 1440, 900)
-            a.locator("#pin").fill("9999"); a.locator("#pentrar").click(); a.locator("#perro").wait_for(); confere("PIN errado é barrado", "incorreto" in a.locator("#perro").inner_text())
+            confere("celular abre teclado completo", a.locator("#pin").get_attribute("inputmode") == "text"); a.locator("#pin").fill("rota7abc"); a.locator("#pver").click(); confere("mostrar senha", a.locator("#pin").get_attribute("type") == "text"); ga.screenshot(path="/tmp/senha.png"); a.locator("#pentrar").click(); a.locator("#perro").wait_for(); confere("senha errada é barrada", "incorreta" in a.locator("#perro").inner_text())
             gd.screenshot(path="/tmp/pin.png")
-            a.locator("#pin").fill("1111"); a.locator("#pentrar").click(); a.locator(".acoes").wait_for()
-            d.locator("#pin").fill("1111"); d.locator("#pentrar").click(); d.locator("#perro").wait_for(); confere("PIN do app não abre o painel", True)
+            a.locator("#pin").fill("Rota7abc"); a.locator("#pentrar").click(); a.locator(".acoes").wait_for()
+            d.locator("#pin").fill("Rota7abc"); d.locator("#pentrar").click(); d.locator("#perro").wait_for(); confere("PIN do app não abre o painel", True)
             d.locator("#pin").fill("2222"); d.locator("#pentrar").click(); d.locator(".vazio").wait_for()
             a.locator(".acoes .e").click(); a.locator("#valor").type("350000"); a.locator("label[for=v2]").click(); a.locator("#origem").fill("Fortaleza"); a.locator("#destino").fill("Natal"); a.locator("#km").fill("530"); a.locator("#gravar").click(); a.locator("#feito .ok").wait_for()
             t = time.time(); d.locator(".most b").wait_for(timeout=15000); confere(f"frete chegou ao painel sozinho em {time.time() - t:.0f}s: {d.locator('.most b').inner_text()}", "3.500" in d.locator(".most b").inner_text())

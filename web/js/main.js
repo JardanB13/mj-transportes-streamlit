@@ -81,6 +81,7 @@ let conferir = true; dados.ouvir(async () => {
   if (!dados.estado.modo) return; if (dados.estado.liberado) { conferir = true; return; }
   if (conferir) { conferir = false; if (!await dados.retomar()) pedirPin(); }
 });
+$('pver').addEventListener('click', () => { const v = $('pin').type === 'password'; $('pin').type = v ? 'text' : 'password'; $('pver').textContent = v ? 'Ocultar' : 'Mostrar'; $('pver').setAttribute('aria-pressed', v); $('pin').focus(); });
 $('fpin').addEventListener('submit', async e => {
   e.preventDefault(); const b = $('pentrar'); if (!$('pin').value) return $('pin').focus(); b.disabled = true; $('perro').hidden = true;
   try { await dados.entrar($('pin').value); $('pin').value = ''; }

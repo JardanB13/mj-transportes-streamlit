@@ -61,5 +61,5 @@ export const mensagemErro = e => ({
   tempo: 'Sem resposta do servidor. Confira o sinal e tente de novo; não vai duplicar.',
   banco: 'Não foi salvo: o banco de dados não respondeu. Tente de novo em instantes.',
   invalido: 'Não foi salvo: confira os campos e tente de novo.',
-  'sem-permissao': 'Não foi salvo: entre de novo com o PIN.',
+  'sem-permissao': 'Não foi salvo: entre de novo com a senha.',
 }[e?.code] || 'Não foi salvo. Confira a internet e tente de novo; o que você digitou continua aqui.');

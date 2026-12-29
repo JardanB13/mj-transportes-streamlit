@@ -28,9 +28,9 @@ def entrar(modo: str, pin: str) -> tuple[str, str]:
     e[:] = [t for t in e if agora - t < ESPERA]
     if len(e) >= ERROS:
         return "", "Muitas tentativas. Espere 10 minutos e tente de novo."
-    if not hmac.compare_digest(str(pin).encode(), ler("PIN_" + modo.upper()).encode()):
+    if not hmac.compare_digest(str(pin).strip().encode(), ler("PIN_" + modo.upper()).encode()):
         e.append(agora)
-        return "", "PIN incorreto."
+        return "", "Senha incorreta. Letras maiúsculas e minúsculas fazem diferença."
     fim = int(agora) + DIAS * 86400
     return f"{fim}.{_assinar(modo, fim)}", ""
 
