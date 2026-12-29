@@ -1,4 +1,4 @@
-// Único lugar que conversa com o servidor (Streamlit), que por sua vez grava no Supabase.
+// Único lugar que conversa com o servidor (Streamlit), que por sua vez grava no banco.
 import { gerarExemplo } from './exemplo.js';
 import { CARROS, definirFrota } from './config.js';
 
@@ -44,7 +44,7 @@ export function conectar() {
 }
 
 /* ---- entrada ---- */
-const guarda = { ler() { try { return localStorage.getItem('mj-passe') || ''; } catch { return ''; } }, por(v) { try { v ? localStorage.setItem('mj-passe', v) : localStorage.removeItem('mj-passe'); } catch { /* sem armazenamento: pede o PIN de novo */ } } };
+const guarda = { ler() { try { return localStorage.getItem('mj-passe-' + estado.modo) || ''; } catch { return ''; } }, por(v) { try { v ? localStorage.setItem('mj-passe-' + estado.modo, v) : localStorage.removeItem('mj-passe-' + estado.modo); } catch { /* sem armazenamento: pede o PIN de novo */ } } };
 export async function entrar(pin) { guarda.por((await pedir('entrar', { pin })).passe); }
 export async function retomar() { const passe = guarda.ler(); if (!passe) return false; try { await pedir('entrar', { passe }); return true; } catch (e) { if (e.code === 'vencido') guarda.por(''); return false; } }
 

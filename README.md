@@ -1,32 +1,26 @@
 # MJ Transportes
 
-Dois aplicativos Streamlit ligados ao mesmo banco Supabase:
+Um aplicativo Streamlit com dois endereços, ligado a um banco PostgreSQL (Neon):
 
-| Arquivo | O que faz | Quem usa |
+| Endereço | O que faz | Quem usa |
 |---|---|---|
-| `app.py` | Lança, corrige e exclui fretes e gastos | Transportador, no celular |
-| `painel.py` | Mostra os resultados, só leitura | Dono, no computador ou celular |
+| `/` | Lança, corrige e exclui fretes e gastos | Transportador, no celular |
+| `/painel` | Mostra os resultados, só leitura | Dono, no computador ou celular |
 
-Um lançamento no app aparece no painel sozinho, em cerca de 5 segundos.
+Um lançamento no app aparece no painel sozinho, em poucos segundos.
 
 ## Colocar no ar
 
-1. **Supabase**: abra o projeto, vá em *SQL Editor > New query*, cole `esquema.sql` e clique em *Run*. Copie a URL do projeto e a chave **secreta** (*Settings > API Keys*).
-2. **GitHub**: suba esta pasta para um repositório.
-3. **Streamlit** (share.streamlit.io): clique em *Create app* duas vezes, com o mesmo repositório.
-   - Primeiro: *Main file path* `app.py`, endereço por exemplo `mj-transportes-app`.
-   - Segundo: *Main file path* `painel.py`, endereço por exemplo `mj-transportes-painel`.
-   - O plano grátis aceita só um aplicativo de repositório privado por conta. Com o repositório público, não há esse limite.
-4. **Secrets**: em cada um, *Settings > Secrets*, cole o conteúdo de `.streamlit/secrets.toml.exemplo` com os seus valores. Use os mesmos valores nos dois.
-   Para gerar a `CHAVE_SESSAO`: `python -c "import secrets; print(secrets.token_urlsafe(48))"`
+1. No Streamlit (share.streamlit.io), crie um app deste repositório com *Main file path* `app.py`.
+2. Em *Manage app > Settings > Secrets*, cole `.streamlit/secrets.toml.exemplo` com os seus valores.
 
-A chave secreta do Supabase só pode ficar nos Secrets. Nunca no GitHub, no código ou em mensagens.
+O `DATABASE_URL` pode ser o mesmo dos outros sistemas: a tabela `mj_lancamentos` é criada sozinha e nada mais é tocado.
+O endereço do banco contém a senha: só pode ficar nos Secrets.
 
 ## Ficar 24 horas no ar
 
-- **Streamlit Community Cloud (grátis)**: o app dorme depois de 12 horas sem visita. Quem abrir clica no botão para acordar e espera um pouco. Nenhum dado se perde.
-- **Sem dormir**: use uma hospedagem paga que rode contêiner sempre ligado. O `Dockerfile` já está pronto: suba dois serviços, um com `TELA=app.py` e outro com `TELA=painel.py`, e as mesmas variáveis dos Secrets.
-- **Supabase grátis**: pausa o projeto depois de 7 dias com pouco uso. Lançamentos diários evitam isso; o plano pago não pausa.
+- **Streamlit Community Cloud (grátis)**: o app dorme depois de 12 horas sem visita. Quem abrir clica no botão para acordar. Nenhum dado se perde.
+- **Sem dormir**: use uma hospedagem paga que rode contêiner sempre ligado. O `Dockerfile` já está pronto; cadastre lá as mesmas variáveis dos Secrets. Use uma instância só, porque o app e o painel conversam pela memória do servidor.
 
 ## Organização
 
@@ -39,4 +33,4 @@ A chave secreta do Supabase só pode ficar nos Secrets. Nunca no GitHub, no cód
     pip install -r requirements.txt
     streamlit run app.py
 
-Antes, copie `.streamlit/secrets.toml.exemplo` para `.streamlit/secrets.toml` e preencha.
+Abra http://localhost:8501 e http://localhost:8501/painel. Antes, copie `.streamlit/secrets.toml.exemplo` para `.streamlit/secrets.toml` e preencha.

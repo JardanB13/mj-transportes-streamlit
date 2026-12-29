@@ -1,4 +1,4 @@
-"""Entrada por PIN. Cada link tem o seu; o aparelho fica liberado por 30 dias."""
+"""Entrada por PIN. Cada endereço tem o seu; o aparelho fica liberado por 30 dias."""
 import hashlib
 import hmac
 import time
@@ -16,9 +16,10 @@ def _erros() -> list[float]:
 
 
 def _assinar(modo: str, validade: int) -> str:
+    chave = hashlib.sha256(b"mj-passe|" + ler("DATABASE_URL").encode()).digest()  # segredo que só o servidor tem
     # o PIN entra na assinatura: trocar o PIN desconecta todos os aparelhos
     texto = f"{modo}|{validade}|{ler('PIN_' + modo.upper())}"
-    return hmac.new(ler("CHAVE_SESSAO").encode(), texto.encode(), hashlib.sha256).hexdigest()
+    return hmac.new(chave, texto.encode(), hashlib.sha256).hexdigest()
 
 
 def entrar(modo: str, pin: str) -> tuple[str, str]:

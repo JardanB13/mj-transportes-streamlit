@@ -1,13 +1,24 @@
-"""Acesso ao Supabase pela API REST. A chave fica só no servidor e nunca vai para o navegador."""
-from datetime import date
+"""Banco PostgreSQL (Neon). O endereço fica só no servidor e nunca vai para o navegador.
 
-import requests
+O app e o painel rodam no mesmo servidor, então os lançamentos ficam em memória e o banco só é
+consultado ao ligar, ao gravar e, no máximo, a cada 10 minutos quando alguém abre a tela.
+Assim o Neon continua podendo descansar, sem gastar as horas do plano grátis.
+"""
+import threading
+import time
+from datetime import date, datetime
+from decimal import Decimal
+from pathlib import Path
+
+import psycopg
 import streamlit as st
+from psycopg.rows import dict_row
 
 from .config import ler
 
-TABELA, CONTROLE, PAGINA = "mj_lancamentos", "mj_controle", 1000
 CATEGORIAS = {"Combustível", "Manutenção", "Salário", "Alimentação", "Pousada"}
+ESQUEMA = Path(__file__).resolve().parent.parent / "esquema.sql"
+VALIDADE, PAUSA_ERRO = 600, 15
 # nome na tela -> coluna no banco
 COLUNAS = {
     "id": "id", "tipo": "tipo", "cat": "categoria", "placa": "placa", "motorista": "motorista", "empresa": "empresa",
@@ -15,42 +26,65 @@ COLUNAS = {
     "odometro": "odometro", "recebido": "recebido", "vence": "vence", "recebidoEm": "recebido_em", "obs": "obs",
     "criado": "criado_em", "alterado": "alterado_em",
 }
+_NOMES = ", ".join(COLUNAS.values())
+GRAVAR = (
+    f"insert into mj_lancamentos ({_NOMES}) values ({', '.join(f'%({c})s' for c in COLUNAS.values())}) "
+    f"on conflict (id) do update set {', '.join(f'{c} = excluded.{c}' for c in COLUNAS.values() if c not in ('id', 'criado_em'))}"
+)
 
 
 class ErroBanco(Exception):
     pass
 
 
-def _pedir(metodo: str, caminho: str, **kw):
-    chave = ler("SUPABASE_CHAVE")
-    cab = {"apikey": chave, **kw.pop("headers", {})}
-    if chave.startswith("eyJ"):  # chave service_role no formato antigo
-        cab["Authorization"] = f"Bearer {chave}"
-    try:
-        r = requests.request(metodo, f"{ler('SUPABASE_URL').rstrip('/')}/rest/v1/{caminho}", headers=cab, timeout=10, **kw)
-        r.raise_for_status()
-        return r.json() if r.content else None
-    except (requests.RequestException, ValueError) as e:
-        print(f"[banco] {metodo} {caminho}: {e}")  # aparece só nos logs
-        raise ErroBanco from e
+class Memoria:
+    def __init__(self):
+        self.trava, self.dados, self.versao, self.lido, self.falhou, self.pronto = threading.RLock(), {}, 0, 0.0, 0.0, False
 
 
-@st.cache_data(ttl=3, show_spinner=False)
+@st.cache_resource
+def _memoria() -> Memoria:
+    return Memoria()
+
+
+def _conectar():
+    return psycopg.connect(ler("DATABASE_URL"), connect_timeout=10, row_factory=dict_row, prepare_threshold=None)
+
+
+def _texto(v):
+    return v.isoformat() if isinstance(v, (date, datetime)) else float(v) if isinstance(v, Decimal) else v
+
+
+def _para_tela(x: dict) -> dict:
+    return {t: _texto(x[c]) for t, c in COLUNAS.items() if x[c] is not None}
+
+
 def versao() -> int:
-    """Número que o banco aumenta a cada gravação. Consultar isso é barato."""
-    return int(_pedir("GET", CONTROLE, params={"select": "versao", "id": "eq.1"})[0]["versao"])
+    """Sobe a cada mudança. Só olha a memória, sem tocar no banco."""
+    return _memoria().versao
 
 
-@st.cache_data(ttl=3600, max_entries=3, show_spinner=False)
-def listar(v: int) -> list[dict]:
-    linhas, inicio = [], 0
-    while True:
-        lote = _pedir("GET", TABELA, params={"select": "*", "order": "id", "limit": PAGINA, "offset": inicio})
-        linhas += lote
-        if len(lote) < PAGINA:
-            break
-        inicio += PAGINA
-    return [{t: x[c] for t, c in COLUNAS.items() if x.get(c) is not None} for x in linhas]
+def listar(conferir: bool = False) -> list[dict]:
+    m = _memoria()
+    with m.trava:
+        agora = time.time()
+        if not m.lido or (conferir and agora - m.lido > VALIDADE):
+            if agora - m.falhou < PAUSA_ERRO:
+                raise ErroBanco
+            try:
+                with _conectar() as c:
+                    if not m.pronto:
+                        c.execute(ESQUEMA.read_text(encoding="utf-8"))
+                        m.pronto = True
+                    novos = {x["id"]: _para_tela(x) for x in c.execute(f"select {_NOMES} from mj_lancamentos order by id")}
+            except psycopg.Error as e:
+                m.falhou = agora
+                print(f"[banco] leitura: {type(e).__name__}")  # sem o texto, que pode citar o endereço
+                raise ErroBanco from None
+            if novos != m.dados or not m.lido:
+                m.dados, m.versao = novos, m.versao + 1
+            m.lido = agora
+        return list(m.dados.values())
 
 
 def validar(x: dict) -> dict:
@@ -65,25 +99,43 @@ def validar(x: dict) -> dict:
     for campo in ("id", "placa", "motorista", "empresa"):
         if not isinstance(x.get(campo), str) or not 0 < len(x[campo]) <= 60:
             raise ValueError(campo)
-    date.fromisoformat(x["data"])
-    for campo in ("vence", "recebidoEm"):
-        if x.get(campo):
-            date.fromisoformat(x[campo])
+    for campo in ("km", "litros", "odometro"):
+        if x.get(campo) is not None and (type(x[campo]) not in (int, float) or not 0 < x[campo] < 10**7):
+            raise ValueError(campo)
     linha = {c: (x[t] if x.get(t) not in ("", None) else None) for t, c in COLUNAS.items()}
+    for c in ("data", "vence", "recebido_em"):
+        linha[c] = date.fromisoformat(linha[c]) if linha[c] else None
+    for c in ("criado_em", "alterado_em"):
+        linha[c] = datetime.fromisoformat(linha[c].replace("Z", "+00:00")) if linha[c] else None
+    if not linha["data"] or not linha["criado_em"]:
+        raise ValueError("data")
     for c in ("origem", "destino", "obs"):
         linha[c] = str(linha[c])[:140] if linha[c] else None
-    if entrada:
-        linha["recebido"] = x.get("recebido") is not False
+    linha["litros"] = Decimal(str(linha["litros"])) if linha["litros"] else None
+    linha["recebido"] = (x.get("recebido") is not False) if entrada else None
     return linha
 
 
+def _gravar(sql: str, valores: dict, mudar) -> None:
+    listar()  # garante tabelas criadas e memória carregada
+    m = _memoria()
+    with m.trava:
+        try:
+            with _conectar() as c:
+                c.execute(sql, valores)
+        except psycopg.Error as e:
+            print(f"[banco] gravação: {type(e).__name__}")
+            raise ErroBanco from None
+        mudar(m.dados)
+        m.versao += 1
+
+
 def salvar(x: dict) -> None:
-    _pedir("POST", TABELA, params={"on_conflict": "id"}, json=validar(x), headers={"Prefer": "resolution=merge-duplicates,return=minimal"})
-    versao.clear()
+    linha = validar(x)
+    _gravar(GRAVAR, linha, lambda d: d.__setitem__(linha["id"], _para_tela(linha)))
 
 
 def excluir(id_: str) -> None:
     if not isinstance(id_, str) or not id_:
         raise ValueError("id")
-    _pedir("DELETE", TABELA, params={"id": f"eq.{id_}"}, headers={"Prefer": "return=minimal"})
-    versao.clear()
+    _gravar("delete from mj_lancamentos where id = %(id)s", {"id": id_}, lambda d: d.pop(id_, None))

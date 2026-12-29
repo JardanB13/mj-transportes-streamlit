@@ -3,18 +3,20 @@ import os
 
 import streamlit as st
 
+OBRIGATORIOS = ("DATABASE_URL", "PIN_APP", "PIN_PAINEL", "FROTA")
 
-def ler(nome: str, padrao: str = "") -> str:
+
+def ler(nome: str) -> str:
     try:
         if nome in st.secrets:
             return str(st.secrets[nome]).strip()
     except Exception:  # sem arquivo de secrets
         pass
-    return os.environ.get(nome, padrao).strip()
+    return os.environ.get(nome, "").strip()
 
 
 def faltando() -> list[str]:
-    return [n for n in ("SUPABASE_URL", "SUPABASE_CHAVE", "PIN_APP", "PIN_PAINEL", "CHAVE_SESSAO", "FROTA") if not ler(n)]
+    return [n for n in OBRIGATORIOS if not ler(n)]
 
 
 def frota() -> list[dict]:
