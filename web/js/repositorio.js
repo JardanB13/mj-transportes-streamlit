@@ -33,7 +33,7 @@ function receber(a) {
   if (a.dados) {
     reais = a.dados; novos = vistos ? reais.filter(x => !vistos.has(x.id) && !daqui.has(x.id)) : [];
     vistos = new Set([...(vistos || []), ...reais.map(x => x.id)]); estado.situacao = 'pronto'; estado.aviso = '';
-  } else if (a.falha) { estado.situacao = 'erro'; estado.aviso = 'Sem conexão com o banco de dados. Vou continuar tentando.'; }
+  } else if (a.falha) { estado.situacao = 'erro'; estado.aviso = `Sem conexão com o banco de dados: ${a.falha}. Vou continuar tentando.`; }
   else if (!a.liberado) { reais = []; vistos = null; }
   if (espera && a.resposta?.pedido === espera.pedido) a.resposta.erro ? espera.falha({ code: a.resposta.erro }) : espera.ok(a.resposta);
   avisar(); if (novos.length && !exemplo) chegadas.forEach(f => f(novos));

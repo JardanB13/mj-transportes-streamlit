@@ -59,13 +59,13 @@ def rodar(modo: str) -> None:
     if isinstance(p, dict) and p.get("pedido") != s.get(k("ultimo")):
         s[k("ultimo")], s[k("resposta")] = p.get("pedido"), _tratar(modo, p)
         entrou = p.get("acao") == "entrar"
-    livre, dados = bool(s.get(k("livre"))), None
+    livre, dados, por = bool(s.get(k("livre"))), None, ""
     if livre:
         try:
             dados, s[k("falha")] = banco.listar(conferir=entrou), 0
-        except banco.ErroBanco:
-            s[k("falha")] = time.time()
+        except banco.ErroBanco as e:
+            s[k("falha")], por = time.time(), str(e)
         s[k("versao")] = banco.versao()
-    _tela(modo=modo, liberado=livre, dados=dados, frota=frota() if livre else None, falha=bool(livre and dados is None), resposta=s.get(k("resposta")), link_painel="/painel", link_app="/", key=k("tela"), default=None)
+    _tela(modo=modo, liberado=livre, dados=dados, frota=frota() if livre else None, falha=(por or "sem resposta") if livre and dados is None else "", resposta=s.get(k("resposta")), link_painel="/painel", link_app="/", key=k("tela"), default=None)
     if livre:
         _vigia(modo)

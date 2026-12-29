@@ -4,6 +4,7 @@ O app e o painel rodam no mesmo servidor, então os lançamentos ficam em memór
 consultado ao ligar, ao gravar e, no máximo, a cada 10 minutos quando alguém abre a tela.
 Assim o Neon continua podendo descansar, sem gastar as horas do plano grátis.
 """
+import re
 import threading
 import time
 from datetime import date, datetime
@@ -39,7 +40,7 @@ class ErroBanco(Exception):
 
 class Memoria:
     def __init__(self):
-        self.trava, self.dados, self.versao, self.lido, self.falhou, self.pronto = threading.RLock(), {}, 0, 0.0, 0.0, False
+        self.trava, self.dados, self.versao, self.lido, self.falhou, self.pronto, self.motivo = threading.RLock(), {}, 0, 0.0, 0.0, False, ""
 
 
 @st.cache_resource
@@ -47,8 +48,38 @@ def _memoria() -> Memoria:
     return Memoria()
 
 
+def _endereco() -> str:
+    """Aceita o endereço puro ou o texto copiado do Neon, como  psql 'postgresql://...'."""
+    achou = re.search(r"postgres(?:ql)?://[^\s'\"]+", ler("DATABASE_URL"))
+    return achou.group(0) if achou else ""
+
+
+def motivo(e: Exception | None = None) -> str:
+    """Explica a falha sem mostrar o endereço, que contém a senha."""
+    url, texto = _endereco(), str(e or "").lower()
+    if not url:
+        return "o DATABASE_URL não tem um endereço que comece com postgresql://"
+    if "***" in url:
+        return "a senha foi copiada escondida, com asteriscos; use o botão de copiar do Neon"
+    if "password authentication failed" in texto:
+        return "o Neon recusou o usuário ou a senha"
+    if "resolve" in texto or "name or service" in texto or "nodename" in texto:
+        return "o endereço do servidor está errado ou incompleto"
+    if "does not exist" in texto:
+        return "o nome do banco no endereço não existe"
+    if "timeout" in texto or "timed out" in texto:
+        return "o Neon demorou demais para responder"
+    if "quota" in texto or "exceeded" in texto:
+        return "o plano do Neon atingiu o limite de uso"
+    if "permission denied" in texto:
+        return "o usuário do banco não tem permissão para criar a tabela"
+    return f"erro {type(e).__name__} {getattr(e, 'sqlstate', None) or ''}".strip()
+
+
 def _conectar():
-    return psycopg.connect(ler("DATABASE_URL"), connect_timeout=10, row_factory=dict_row, prepare_threshold=None)
+    if not _endereco() or "***" in _endereco():
+        raise psycopg.OperationalError("endereco")
+    return psycopg.connect(_endereco(), connect_timeout=10, row_factory=dict_row, prepare_threshold=None)
 
 
 def _texto(v):
@@ -70,7 +101,7 @@ def listar(conferir: bool = False) -> list[dict]:
         agora = time.time()
         if not m.lido or (conferir and agora - m.lido > VALIDADE):
             if agora - m.falhou < PAUSA_ERRO:
-                raise ErroBanco
+                raise ErroBanco(m.motivo)
             try:
                 with _conectar() as c:
                     if not m.pronto:
@@ -78,9 +109,9 @@ def listar(conferir: bool = False) -> list[dict]:
                         m.pronto = True
                     novos = {x["id"]: _para_tela(x) for x in c.execute(f"select {_NOMES} from mj_lancamentos order by id")}
             except psycopg.Error as e:
-                m.falhou = agora
-                print(f"[banco] leitura: {type(e).__name__}")  # sem o texto, que pode citar o endereço
-                raise ErroBanco from None
+                m.falhou, m.motivo = agora, motivo(e)
+                print(f"[banco] leitura: {m.motivo}", flush=True)
+                raise ErroBanco(m.motivo) from None
             if novos != m.dados or not m.lido:
                 m.dados, m.versao = novos, m.versao + 1
             m.lido = agora
@@ -124,7 +155,7 @@ def _gravar(sql: str, valores: dict, mudar) -> None:
             with _conectar() as c:
                 c.execute(sql, valores)
         except psycopg.Error as e:
-            print(f"[banco] gravação: {type(e).__name__}")
+            print(f"[banco] gravação: {motivo(e)}", flush=True)
             raise ErroBanco from None
         mudar(m.dados)
         m.versao += 1
